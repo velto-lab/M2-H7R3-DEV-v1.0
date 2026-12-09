@@ -166,6 +166,4 @@ Go with **ENIG** for the surface finish, and make sure you tick **Gold Fingers**
 
 **Keep the internal `VREFBUF` disabled.** `VREFP` is tied straight to the `+3.3V` rail on this revision, so the internal voltage reference buffer must stay switched off in firmware.
 
-**Mind the mechanical clearance in M.2 slots.** Because Rev 1.0 is roughly 42 mm wide, uses upright pin headers, and has double-sided component placement, it won't fit inside tight, low-profile laptop slots. Use it in open SBC slots, roomy desktop motherboards, or via an M.2 Key E extender/riser cable. Always pop a nylon or plastic washer under the M.2 mounting screw so its metal head can't short out `J2` or `U5`.
-
 **Mind the mechanical clearance in M.2 slots.** Because Rev 1.0 is a bring-up board (roughly 42 mm wide, with upright pin headers and double-sided component placement), it won't fit inside tight, low-profile laptop slots — shrinking it down to a proper M.2 2230 form factor is planned once this revision is verified. For now, use it in open SBC slots, roomy desktop motherboards, or via an M.2 Key E extender/riser cable. Always pop a nylon or plastic washer under the M.2 mounting screw so its metal head can't short out `J2` or `U5`.
