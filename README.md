@@ -3,7 +3,7 @@
   M.2 Key E GPIO Dev Module (STM32H7R3)
 </h1>
 
-> **Status:** Revision 1.0 (bring-up prototype). Schematic and PCB layout are complete, and the board is awaiting initial hardware tests. Rev 1.0 is intentionally built as an oversized testbed to validate the core circuitry and USB 2.0 High-Speed link; once proven, the design will be shrunk down to a standard M.2 Key E 2230 footprint.
+> **Status:** Revision 1.1 (bring-up prototype). Schematic and PCB layout are complete, SPICE-validated, and awaiting initial hardware tests. Rev 1.1 is intentionally built as an oversized testbed to validate the core circuitry and USB 2.0 High-Speed link; once proven, the design will be shrunk down to a standard M.2 Key E 2230 footprint.
 
 This compact development board turns a spare M.2 Key E slot into a high-speed I/O controller powered by the 32-bit **STM32H7R3V8T6** microcontroller (Arm Cortex-M7 running at up to **600 MHz**). Normally reserved for Wi-Fi and Bluetooth cards on mini PCs and SBCs, the slot can instead host a capable microcontroller with a **USB 2.0 High-Speed (480 Mbps)** link, 16 MB of external Flash, and **31 GPIO lines** broken out to standard `2.54 mm` pin headers.
 
@@ -13,19 +13,19 @@ The project was built for robotics as a practical alternative to Jetson Orin Nan
 
 The module runs on an STM32H7R3V8T6 (LQFP-100) — a 600 MHz Cortex-M7 MCU with a hardware FPU and DSP extensions. On-chip memory comprises 620 KB of SRAM and just 64 KB of internal Flash, supplemented by an external 16 MB (128 Mbit) `W25Q128JVS` QSPI NOR Flash sitting on the dedicated `XSPIM_P1` bus. Because the MCU supports XiP (Execute-in-Place), firmware can run straight out of external memory without a hitch.
 
-The board routes two independent USB ports. **USB OTG High-Speed (480 Mbps)** runs straight to the **M.2 Key E edge connector (`J1`)**, protected by ESD array `U2` with slot power monitored in hardware via `PM8`. The second port — **USB OTG Full-Speed (12 Mbps)** — is broken out to a **USB Type-C receptacle (`J4`)**. It has its own ESD protection (`U4`), `5.1 kΩ` `CC1/CC2` pull-downs, `VBUS` sensing on `PM14`, and works directly with ST's built-in **USB DFU** bootloader.
+The board routes two independent USB ports. **USB OTG High-Speed (480 Mbps)** runs straight to the **M.2 Key E edge connector (`J1`)**, protected by ESD array `U2` with slot power monitored in hardware via `PM8`. The second port — **USB OTG Full-Speed (12 Mbps)** — is broken out to a **USB Type-C receptacle (`J4`)**. It has its own ESD protection (`U4`, with its `VBUS` pin tied to `/VBUS_5V`), a dedicated unidirectional `5 V` TVS diode (`D2`), an RC hot-plug damping network (`C33`/`R15`), `5.1 kΩ` `CC1/CC2` pull-downs, `VBUS` sensing on `PM14`, and works directly with ST's built-in **USB DFU** bootloader.
 
-Power can be drawn either from the M.2 slot or from USB-C, selected via jumper `J5`. For USB operation, an on-board `TPS62A02PDDC` synchronous buck converter steps `5 V` down to `3.3 V` at up to 2 A. Headers `J6` and `J7` expose 31 GPIO pins covering high-speed `SPI` (up to 133 MHz), `I2C`, `I3C`, `USART`, `UART`, `FDCAN`, `PWM` timer channels, and 12-bit `ADC` inputs. For flashing and basic debugging, the board also includes a dedicated 5-pin `SWD` header (`J3`), a `BOOT0` jumper (`J2`), a hardware reset button (`SW1`), and a user LED (`D1`) tied to `PB5`.
+Power can be drawn either from the M.2 slot or from USB-C, selected via jumper `J5`. For USB operation, an on-board `TPS62A02PDDC` synchronous buck converter steps `5 V` down to `3.3 V` at up to 2 A. Headers `J6` and `J7` expose 31 GPIO pins covering high-speed `SPI` (up to 133 MHz), `I2C`, `I3C`, `USART`, `UART`, `FDCAN`, `PWM` timer channels, and 12-bit `ADC` inputs. For flashing and basic debugging, the board also includes a dedicated 5-pin `SWD` header (`J3`), a `BOOT0` jumper (`J2`), a current-limited hardware reset button (`SW1`), and a user LED (`D1`) tied to `PB5`.
 
 <img src="https://veltolab-zone.b-cdn.net/m2_gpio_devmodule.svg" alt="Module schematic" width="720" />
 <table>
   <tr>
     <td align="center">
-      <img src="https://veltolab-zone.b-cdn.net/m2_rev1_frontview.jpg" width="350" alt="Top view of the PCB" />
+      <img src="https://veltolab-zone.b-cdn.net/m2_rev1_frontview.png" width="350" alt="Top view of the PCB" />
       <br />
     </td>
     <td align="center">
-      <img src="https://veltolab-zone.b-cdn.net/m2_rev1_backview.jpg" width="350" alt="Bottom view of the PCB" />
+      <img src="https://veltolab-zone.b-cdn.net/m2_rev1_backview.png" width="350" alt="Bottom view of the PCB" />
       <br />
     </td>
   </tr>
@@ -103,9 +103,38 @@ With the jumper removed, `BOOT0` is pulled to ground through `R1` (`10 kΩ`), an
 
 ### On-Board Connections
 
-The QSPI NOR Flash (`U3`, `W25Q128JVS`) is wired to `PO0` (`~CS`), `PO4` (`CLK`), and `PP0`–`PP3` (`IO0`–`IO3`). High-speed USB OTG_HS routes from `PM6` (`D+`) and `PM5` (`D-`) to pins 3 and 5 on the M.2 edge connector (`J1`), while `PM8` monitors the `M2_3V3` slot supply via a `10 kΩ / 100 kΩ` potential divider.
+The QSPI NOR Flash (`U3`, `W25Q128JVS`) is wired to `PO0` (`~CS`), `PO4` (`CLK`), and `PP0`–`PP3` (`IO0`–`IO3`). High-speed USB OTG_HS routes from `PM6` (`D+`) and `PM5` (`D-`) to pins 3 and 5 on the M.2 edge connector (`J1`), whilst `PM8` monitors the `M2_3V3` slot supply via a `10 kΩ / 100 kΩ` potential divider.
 
-The USB OTG_FS port on the USB-C receptacle (`J4`) connects to `PM11` (`D+`) and `PM12` (`D-`). `VBUS_5V` presence is sensed on `PM14` through a `10 kΩ / 15 kΩ` divider, stepping `5 V` down to a safe `3.0 V`. User LED `D1` is driven active-high from `PB5` via a `1 kΩ` current-limiting resistor (`R13`). External clocking is provided by a `24 MHz` crystal (`Y1`) connected across `PH0` and `PH1`.
+The USB OTG_FS port on the USB-C receptacle (`J4`) connects to `PM11` (`D+`) and `PM12` (`D-`). `VBUS_5V` presence is sensed on `PM14` through a `10 kΩ / 10 kΩ` divider (`R9`/`R10`), stepping `5 V` down to `2.5 V` nominal with ample headroom against `+5%` supply tolerances and hot-plug transients. User LED `D1` is driven active-high from `PB5` via a `1 kΩ` current-limiting resistor (`R13`). External clocking is provided by a `24 MHz` crystal (`Y1`) connected across `PH0` and `PH1`.
+
+---
+
+## LTspice Verification (Rev 1.1)
+
+Prior to finalising Revision 1.1, the power stage, decoupling network, USB-C hot-plug behaviour, reset switch discharge, and crystal oscillator were simulated in LTspice using realistic parasitic parameters (`ESR`, `ESL`, inductor `DCR`, and MLCC DC-bias derating).
+
+### 1. Buck Converter LC Filter & Feedback Compensation
+
+AC analysis of the `TPS62A02` output LC filter (`L1` = `1 µH`, `C25` = `22 µF` + `+3.3V` rail decoupling) and the feedforward network (`R5` = `453 kΩ`, `R6` = `100 kΩ`, `C26` = `10 pF`). The filter shows a ~32 kHz corner frequency and ~68 dB switching-ripple attenuation at `2.2 MHz`, whilst `C26` provides up to `+44°` of phase boost around `80–85 kHz`.
+
+<img src="https://veltolab-zone.b-cdn.net/m2_filter_ac.jpg" alt="Buck converter LC filter and feedback compensation Bode plot" width="720" />
+
+### 2. +3.3V Power Distribution Network (PDN) Impedance
+
+AC impedance sweep across the `+3.3V` decoupling network (`22 µF`, `2× 4.7 µF`, `4× 1 µF`, and `15× 100 nF`). Above `100 kHz`, impedance remains well below the `200 mΩ` target — staying under `20 mΩ` across the `1–100 MHz` band with no problematic anti-resonant spikes.
+
+<img src="https://veltolab-zone.b-cdn.net/pdn_impedance.jpg" alt="+3.3V PDN impedance plot" width="720" />
+
+### 3. USB-C Hot-Plug Transient & `VBUS` Sensing
+
+Transient hot-plug simulation with a long USB cable (`1 µH` inductance). Without damping, inductive ringing pushed `/VBUS_5V` to `~6.3 V` even on a `400 nH` cable — exceeding the `6.0 V` absolute maximum rating of `TPS62A02`. Adding the unidirectional `5 V` TVS diode (`D2`) and parallel RC damper (`C33` = `10 µF` in series with `R15` = `1 Ω`) keeps `/VBUS_5V` below `5.9 V` at `1 µH`. In Rev 1.1, `R10` was also reduced from `15 kΩ` to `10 kΩ` so `PM14` stays safely within the `3.3 V` I/O window under all supply tolerances.
+
+<img src="https://veltolab-zone.b-cdn.net/pm14_test.jpg" alt="USB-C hot-plug transient simulation for VBUS_5V and VBUS_SENS" width="720" />
+
+### Additional Verified Checks
+
+* **Reset Switch (`SW1`) Discharge Protection:** Adding a `100 Ω` series resistor (`R14`) between `/NRST` and `SW1` reduced the `C20` (`100 nF`) discharge spike from `~28.5 A` down to `33 mA`, preventing tactile switch contact erosion whilst pulling `/NRST` down to `~11 mV`.
+* **24 MHz Crystal Startup (`Y1`):** Confirmed reliable Pierce oscillator startup with `C21`/`C22 = 15 pF` and parasitic trace capacitance.
 
 ---
 
@@ -118,7 +147,8 @@ The USB OTG_FS port on the USB-C receptacle (`J4`) connects to `PM11` (`D+`) and
 | `U1` | **STM32H7R3V8T6** | LQFP-100 (`14×14 mm`, `0.5 mm` pitch) | 1 | Microcontroller |
 | `U3` | **W25Q128JVS** | SOIC-8 (`208-mil`, `5.3×5.3 mm`) | 1 | 128 Mbit QSPI NOR Flash, `2.7–3.6 V` |
 | `U5` | **TPS62A02PDDC** | SOT-23-6 | 1 | Synchronous buck converter, `2 A` |
-| `U2`, `U4` | **USBLC6-2SC6** | SOT-23-6 | 2 | USB ESD protection array (pin 5 left unconnected) |
+| `U2`, `U4` | **USBLC6-2SC6** | SOT-23-6 | 2 | USB ESD protection array (`U4` pin 5 tied to `/VBUS_5V`; `U2` pin 5 NC) |
+| `D2` | **PESD5V0S1BA** (or `ESD5Z5.0`) | SOD-323 (or SOD-523) | 1 | Unidirectional `5 V` TVS diode on `/VBUS_5V` |
 | `Y1` | **24 MHz** | SMD 3225 (`3.2×2.5 mm`, 4-pin) | 1 | 10–12 pF load capacitance (matched to `C21`/`C22 = 15 pF`) |
 | `L1` | **1 µH** | SMD 1008 (`2520 Metric`) | 1 | **Strictly a shielded power inductor:** Isat ≥ 3 A, DCR < 80 mΩ |
 | `D1` | **LED (Green / User)** | LED 0603 | 1 | User LED on `PB5` |
@@ -135,7 +165,7 @@ The USB OTG_FS port on the USB-C receptacle (`J4`) connects to `PM11` (`D+`) and
 | Designator | Value | Package | Qty | Notes |
 | :--- | :--- | :--- | :---: | :--- |
 | `C25` | **22 µF** | **0805** | 1 | DC-DC output capacitor (`X5R`/`X7R`, **≥ 10 V**) |
-| `C24` | **10 µF** | **0805** | 1 | DC-DC input capacitor (`X5R`/`X7R`, **≥ 16 V**) |
+| `C24`, `C33` | **10 µF** | **0805** | 2 | DC-DC input capacitor (`C24`) & `/VBUS_5V` RC damping capacitor (`C33`, `X5R`/`X7R`, **≥ 16 V**) |
 | `C32` | **10 µF** | 0603 | 1 | `M2_3V3` input filter (≥ 10 V) |
 | `C8`, `C28` | **4.7 µF** | 0603 | 2 | `+3.3V` bulk decoupling (≥ 10 V) |
 | `C9`–`C11` | **2.2 µF** | 0603 | 3 | `VCAP` stabilisation (**strictly Low ESR < 100 mΩ**, X5R/X7R) |
@@ -145,10 +175,11 @@ The USB OTG_FS port on the USB-C receptacle (`J4`) connects to `PM11` (`D+`) and
 | `C26` | **10 pF** | 0603 | 1 | DC-DC feed-forward capacitor (**C0G / NP0**) |
 | `R5` | **453 kΩ** | 0603 | 1 | DC-DC feedback divider (**1%**) |
 | `R6`, `R12` | **100 kΩ** | 0603 | 2 | DC-DC feedback (`R6` — **1%**) & `M2_3V3` sense |
-| `R10` | **15 kΩ** | 0603 | 1 | `VBUS_5V` sense divider (1%) |
-| `R1`, `R2`, `R7`, `R8`, `R9`, `R11` | **10 kΩ** | 0603 | 6 | `BOOT0`, `QSPI` (`~CS`, `IO2`, `IO3`) pull-ups/downs & `VBUS` dividers |
+| `R1`, `R2`, `R7`–`R11` | **10 kΩ** | 0603 | 7 | `BOOT0`, `QSPI` (`~CS`, `IO2`, `IO3`) pull-ups/downs & `VBUS` dividers (`R9`/`R10` — **1%**) |
 | `R3`, `R4` | **5.1 kΩ** | 0603 | 2 | USB Type-C `CC1`/`CC2` resistors (1%) |
 | `R13` | **1 kΩ** | 0603 | 1 | Current-limiting resistor for `D1` |
+| `R14` | **100 Ω** | 0603 | 1 | Current-limiting resistor in series with `SW1` (`NRST`) |
+| `R15` | **1 Ω** | 0603 | 1 | Damping resistor in series with `C33` on `/VBUS_5V` |
 
 ---
 
@@ -166,4 +197,4 @@ Go with **ENIG** for the surface finish, and make sure you tick **Gold Fingers**
 
 **Keep the internal `VREFBUF` disabled.** `VREFP` is tied straight to the `+3.3V` rail on this revision, so the internal voltage reference buffer must stay switched off in firmware.
 
-**Mind the mechanical clearance in M.2 slots.** Because Rev 1.0 is a bring-up board (roughly 42 mm wide, with upright pin headers and double-sided component placement), it won't fit inside tight, low-profile laptop slots — shrinking it down to a proper M.2 2230 form factor is planned once this revision is verified. For now, use it in open SBC slots, roomy desktop motherboards, or via an M.2 Key E extender/riser cable. Always pop a nylon or plastic washer under the M.2 mounting screw so its metal head can't short out `J2` or `U5`.
+**Mind the mechanical clearance in M.2 slots.** Because Rev 1.1 is a bring-up board (roughly 42 mm wide, with upright pin headers and double-sided component placement), it won't fit inside tight, low-profile laptop slots — shrinking it down to a proper M.2 2230 form factor is planned once this revision is verified. For now, use it in open SBC slots, roomy desktop motherboards, or via an M.2 Key E extender/riser cable. Always pop a nylon or plastic washer under the M.2 mounting screw so its metal head can't short out `J2` or `U5`.
