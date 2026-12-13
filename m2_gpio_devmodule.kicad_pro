@@ -604,7 +604,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "gerbers/",
+      "plot": "./",
       "pos_files": "",
       "specctra_dsn": "../../../../Desktop/1m2_gpio_devmodule22.dsn",
       "step": "",
@@ -740,7 +740,7 @@
         "uuid": "e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
       }
     ],
-    "used_designators": "#FLG3-5,#PWR1-22,#PWR26-52,C1-21,C23-32,D1,J1-7,L1,R1-13,RST1,SW1,U1-6,Y1-2",
+    "used_designators": "#FLG3-5,#PWR1-22,#PWR26-53,C1-21,C23-33,D1-2,J1-7,L1,R1-16,RST1,SW1,U1-6,Y1-2",
     "variants": []
   },
   "sheets": [
