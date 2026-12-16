@@ -3,7 +3,7 @@
   M.2 Key E GPIO Dev Module (STM32H7R3)
 </h1>
 
-> **Status:** Revision 1.1 (bring-up prototype). Schematic and PCB layout are complete, SPICE-validated, and awaiting initial hardware tests. Rev 1.1 is intentionally built as an oversized testbed to validate the core circuitry and USB 2.0 High-Speed link; once proven, the design will be shrunk down to a standard M.2 Key E 2230 footprint.
+> **Status:** Revision 1.0 (bring-up prototype). Schematic and PCB layout are complete, SPICE-validated, and awaiting initial hardware tests. Rev 1.1 is intentionally built as an oversized testbed to validate the core circuitry and USB 2.0 High-Speed link; once proven, the design will be shrunk down to a standard M.2 Key E 2230 footprint.
 
 This compact development board turns a spare M.2 Key E slot into a high-speed I/O controller powered by the 32-bit **STM32H7R3V8T6** microcontroller (Arm Cortex-M7 running at up to **600 MHz**). Normally reserved for Wi-Fi and Bluetooth cards on mini PCs and SBCs, the slot can instead host a capable microcontroller with a **USB 2.0 High-Speed (480 Mbps)** link, 16 MB of external Flash, and **31 GPIO lines** broken out to standard `2.54 mm` pin headers.
 
